@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10091c">
+<title>Impossible Layout List</title>
+<style>
+:root{color-scheme:dark;--bg:#10091c;--panel:#1b1030;--line:#392451;--pink:#ed55ff;--cyan:#61e8ff;--muted:#b9a9ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2a1242 0,#10091c 55%);color:#fff;font:16px system-ui,Arial,sans-serif}
+header{text-align:center;padding:34px 16px 24px;border-bottom:1px solid var(--line)}
+.logo{font-weight:1000;letter-spacing:2px;font-size:clamp(28px,7vw,48px);line-height:1.05;color:#fff;text-shadow:0 0 14px #d13cff}
+.logo span{color:var(--pink)}.sub{color:var(--muted);letter-spacing:3px;font-size:12px;margin-top:12px}
+main{max-width:900px;margin:auto;padding:22px 14px 60px}
+.notice{background:#211433;border:1px solid var(--line);padding:12px 14px;border-radius:12px;color:#d9cce7;font-size:13px;margin-bottom:18px}
+h2{font-size:19px;margin:0 0 14px}.panel{background:linear-gradient(145deg,#211433,#170e25);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px;box-shadow:0 12px 35px #0005}
+label{display:block;color:#dfd0ed;font-size:13px;margin:12px 0 6px}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #55366e;background:#10091c;color:#fff;font:inherit}
+input:focus{outline:2px solid var(--pink);border-color:transparent}
+button{border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(90deg,#bd39ed,#713bdb);color:white;font-weight:800;font-size:14px;cursor:pointer}
+button.secondary{background:#332344;border:1px solid #59406f}button.danger{background:#5a233d;border:1px solid #87405e}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.preview{display:none;margin-top:10px;max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--line);object-fit:contain}
+.level{display:grid;grid-template-columns:62px 1fr;gap:13px;align-items:center;padding:13px 0;border-bottom:1px solid #38264b}
+.level:last-child{border:0}.rank{font-size:24px;font-weight:900;color:var(--pink);text-align:center}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#10091c;border:1px solid #4b3260}
+.level-title{font-weight:800;font-size:16px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted);padding:25px 8px}.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:#8e7c9f;font-size:12px;padding:10px}
+@media(min-width:600px){.level{grid-template-columns:70px 170px 1fr}.thumb{grid-column:2;grid-row:1}.details{grid-column:3;grid-row:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">THE <span>IMPOSSIBLE</span><br>LAYOUT LIST</div>
+  <div class="sub">GEOMETRY DASH · LAYOUTS ONLY</div>
+</header>
+<main>
+  <div class="notice"><b>Layout-only rankings.</b> Add a level using its Geometry Dash level ID, name, and screenshot. This starter version saves entries in this browser on this device.</div>
+  <section class="panel">
+    <h2>＋ Add a layout</h2>
+    <form id="addForm">
+      <label for="levelId">Geometry Dash level ID</label>
+      <input id="levelId" inputmode="numeric" placeholder="Example: 12345678" required>
+      <label for="levelName">Level name</label>
+      <input id="levelName" maxlength="70" placeholder="Enter the layout name" required>
+      <label for="shot">Screenshot</label>
+      <input id="shot" type="file" accept="image/*" required>
+      <img id="preview" class="preview" alt="Screenshot preview">
+      <div class="actions"><button type="submit">Add to list</button><button class="secondary" type="reset">Clear form</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>🏆 Layout rankings <span class="small" id="count">(0 levels)</span></h2>
+    <div id="levels"><div class="empty">No layouts added yet.<br>Add the first one above!</div></div>
+    <div class="actions"><button class="secondary" id="exportBtn" type="button">Export list backup</button><button class="danger" id="clearBtn" type="button">Clear all levels</button></div>
+  </section>
+  <footer>ILL · The Impossible Layout List<br>Unofficial Geometry Dash community project</footer>
+</main>
+<script>
+const KEY='ill_layouts_v1';
+let levels=[];
+try{levels=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){levels=[]}
+const form=document.getElementById('addForm'),shot=document.getElementById('shot'),preview=document.getElementById('preview');
+shot.addEventListener('change',()=>{const f=shot.files[0];if(!f){preview.style.display='none';return}if(!f.type.startsWith('image/')){alert('Please choose an image file.');shot.value='';return}preview.src=URL.createObjectURL(f);preview.style.display='block'});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(levels));return true}catch(e){alert('Storage is full. Try a smaller screenshot.');return false}}
+function render(){
+ const root=document.getElementById('levels');document.getElementById('count').textContent=`(${levels.length} levels)`;
+ if(!levels.length){root.innerHTML='<div class="empty">No layouts added yet.<br>Add the first one above!</div>';return}
+ root.innerHTML='';
+ levels.forEach((item,i)=>{
+  const row=document.createElement('div');row.className='level';
+  const rank=document.createElement('div');rank.className='rank';rank.textContent='#'+(i+1);
+  const img=document.createElement('img');img.className='thumb';img.alt='Screenshot for '+item.name;img.src=item.image;
+  const details=document.createElement('div');details.className='details';
+  const name=document.createElement('div');name.className='level-title';name.textContent=item.name;
+  const meta=document.createElement('div');meta.className='meta';meta.textContent='Level ID: '+item.id;
+  const del=document.createElement('button');del.className='danger';del.textContent='Remove';del.style.marginTop='10px';del.type='button';del.addEventListener('click',()=>{if(confirm('Remove '+item.name+' from the list?')){levels.splice(i,1);if(save())render()}});
+  details.append(name,meta,del);row.append(rank,img,details);root.append(row);
+ });
+}
+form.addEventListener('submit',e=>{
+ e.preventDefault();const id=document.getElementById('levelId').value.trim(),name=document.getElementById('levelName').value.trim(),file=shot.files[0];
+ if(!/^\d+$/.test(id)){alert('Enter a numeric Geometry Dash level ID.');return}
+ if(!name||!file)return;
+ const reader=new FileReader();reader.onload=()=>{levels.push({id,name,image:reader.result});if(save()){form.reset();preview.style.display='none';render()}};
+ reader.readAsDataURL(file);
+});
+form.addEventListener('reset',()=>{preview.style.display='none'});
+document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Delete every saved layout from this browser?')){levels=[];save();render()}});
+document.getElementById('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(levels,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ill-layout-list-backup.json';a.click();URL.revokeObjectURL(url)});
+render();
+</script>
+</body>
+</html>
